@@ -9,4 +9,3 @@ pub(crate) const MFCCS_EXTRACTOR_FRAME_SHIFT_MS: usize = 10;
 pub(crate) const MFCCS_EXTRACTOR_PRE_EMPHASIS: f32 = 0.97;
 pub(crate) const MFCCS_EXTRACTOR_OUT_SHIFTS: usize =
     MFCCS_EXTRACTOR_FRAME_LENGTH_MS / MFCCS_EXTRACTOR_FRAME_SHIFT_MS;
-pub(crate) const NN_NONE_LABEL: &str = "none";

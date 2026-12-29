@@ -10,18 +10,13 @@
 
 The aim of this project is to detect specific wakewords in a live audio stream.
 
-Rustpotter allows two detection methods, both based on using the [mel frequency cepstral coeﬃcients (mfccs)](https://en.wikipedia.org/wiki/Mel-frequency_cepstrum) of the audio, exposed as the two kind of wakewords:
+This is a fork of [GiviMAD/rustpotter](https://github.com/GiviMAD/rustpotter) 3.0.2, kept for sumika.
+It keeps wakeword references only: the neural network wakeword models, and the candle dependency they needed, were removed.
+Reference files made with 3.x load unchanged, and the scores are the same.
 
-- Wakeword References: When using this kind of wakeword rustpotter does the detection by measuring the similarity of the live stream audio mfccs with the mfccs of the records used to build the wakeword reference, using the [dynamic time warping](https://en.wikipedia.org/wiki/Dynamic_time_warping) algorithm.
+Rustpotter measures the similarity of the [mel frequency cepstral coefficients (mfccs)](https://en.wikipedia.org/wiki/Mel-frequency_cepstrum) of the live stream with the mfccs of the records used to build the wakeword reference, using the [dynamic time warping](https://en.wikipedia.org/wiki/Dynamic_time_warping) algorithm.
 Creating a functional wakeword reference requires 3 to 8 wav records.
 Computation increases based on the number of records used to create the wakeword reference.
-It has less accuracy than a wakeword model trained with enough data.
-
-- Wakeword Models: When using these files rustpotter will pass the live stream audio mfccs to a classification neural network and rely on its predictions to do the detections.
-Training a functional wakeword model requires a training and testing sets of wav records which need to be tagged (contains [label] in its file name, where 'label' is the tag the network should predict for that audio segment) or untagged (equivalent to contain [none] on the filename).
-The size of the wakeword model is based on the model type you choose, and the audio duration it was trained on (which is defined by the max audio duration found on the training set).
-When trained with enough data, all models types offer a pretty good experience (very low missing or false detections).
-
 
 ## Libraries
 
@@ -141,16 +136,6 @@ RustpotterDetection {
 ```
 
 Rustpotter exposes a reference to the current partial detection that allows read access to it for debugging purposes.
-
-## Model Types
-
-The following sizes are for models files trained on 1950ms of audio.
-Those are: 
-
-- Tiny: 2 linear layer network (320K).
-- Small: 3 linear layer network (768K).
-- Medium: 3 linear layer network (2.1M).
-- Large: 3 linear layer network (3.1M).
 
 ## Audio Filters
 

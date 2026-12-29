@@ -1,7 +1,4 @@
-use rustpotter::{
-    ModelType, WakewordLoad, WakewordModel, WakewordModelTrain, WakewordModelTrainOptions,
-    WakewordRef, WakewordRefBuildFromFiles, WakewordSave,
-};
+use rustpotter::{WakewordLoad, WakewordRef, WakewordRefBuildFromFiles, WakewordSave};
 
 #[test]
 fn it_creates_a_new_wakeword_from_samples() {
@@ -81,18 +78,4 @@ fn it_loads_a_wakeword_from_file() {
         n_samples,
         "Samples features number is correct"
     );
-}
-
-#[test]
-fn it_train_a_new_wakeword_from_samples() {
-    let dir = env!("CARGO_MANIFEST_DIR");
-    let train_dir = dir.to_owned() + "/tests/resources/train";
-    let test_dir = dir.to_owned() + "/tests/resources/test";
-    let mfcc_size = 16;
-    let train_config = WakewordModelTrainOptions::new(ModelType::Medium, 0.027, 10, 10, mfcc_size);
-    let ww_model = WakewordModel::train_from_dirs(train_config, train_dir, test_dir, None).unwrap();
-    assert_eq!(ww_model.labels.len(), 2, "Sample features are extracted");
-    assert_eq!(ww_model.weights.len(), 6, "Model weights are created");
-    assert_eq!(ww_model.train_size, 168, "Correct number of mfcc vectors");
-    assert_eq!(ww_model.mfcc_size, mfcc_size, "Correct mfcc vector length");
 }

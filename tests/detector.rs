@@ -214,64 +214,39 @@ fn it_can_detect_wakewords_on_record_with_noise_using_filters() {
 }
 
 #[test]
-fn it_can_detect_wakewords_using_trained_model() {
-    let mut config = RustpotterConfig::default();
-    config.detector.avg_threshold = 0.;
-    let detected_wakewords = run_detection_with_audio_file(
-        config,
-        "/tests/resources/ok_casa-tiny.rpw",
-        "/tests/resources/ok_casa.wav",
-    );
-    assert_eq!(detected_wakewords.len(), 1);
-    assert_eq!(detected_wakewords[0].counter, 34);
-    assert_eq!(detected_wakewords[0].avg_score, 0.);
-    assert_eq!(detected_wakewords[0].score, 0.9997649);
-    assert_eq!(detected_wakewords[0].scores["ok_casa"], 3.7506533);
-    assert_eq!(detected_wakewords[0].scores["none"], -16.83091);
-}
-
-#[test]
-fn it_can_detect_wakewords_using_trained_model_and_avg_score() {
-    let mut config = RustpotterConfig::default();
-    config.detector.avg_threshold = 0.5;
-    let detected_wakewords = run_detection_with_audio_file(
-        config,
-        "/tests/resources/ok_casa-tiny.rpw",
-        "/tests/resources/ok_casa.wav",
-    );
-    assert_eq!(detected_wakewords.len(), 1);
-    assert_eq!(detected_wakewords[0].counter, 34);
-    assert_eq!(detected_wakewords[0].avg_score, 0.9997649);
-    assert_eq!(detected_wakewords[0].score, 0.9997649);
-    assert_eq!(detected_wakewords[0].scores["ok_casa"], 3.7506533);
-    assert_eq!(detected_wakewords[0].scores["none"], -16.83091);
-}
-
-#[test]
 fn it_can_detect_wakewords_in_eager_mode() {
     let mut config = RustpotterConfig::default();
-    config.detector.avg_threshold = 0.;
-    config.detector.min_scores = 20;
+    config.detector.avg_threshold = 0.3;
+    config.detector.threshold = 0.47;
+    config.detector.min_scores = 5;
     config.detector.eager = true;
     let detected_wakewords = run_detection_with_audio_file(
         config,
-        "/tests/resources/ok_casa-tiny.rpw",
-        "/tests/resources/ok_casa.wav",
+        "/tests/resources/oye_casa_real.rpw",
+        "/tests/resources/real_sample.wav",
     );
-    assert_eq!(detected_wakewords.len(), 1);
-    assert_eq!(detected_wakewords[0].counter, 20);
-    assert_eq!(detected_wakewords[0].avg_score, 0.);
-    assert_eq!(detected_wakewords[0].score, 0.9992142);
-    assert_eq!(detected_wakewords[0].scores["ok_casa"], 23.990948);
-    assert_eq!(detected_wakewords[0].scores["none"], 6.0654087);
+    let found: Vec<_> = detected_wakewords
+        .iter()
+        .map(|d| (d.counter, d.avg_score, d.score))
+        .collect();
+    // Values from rustpotter 3.0.2.
+    assert_eq!(
+        found,
+        vec![
+            (5, 0.39336914, 0.508622),
+            (5, 0.32865646, 0.48120698),
+            (5, 0.314093, 0.4973409)
+        ]
+    );
 }
+
 #[test]
 fn it_can_remove_wakeword_by_key() {
     let config = RustpotterConfig::default();
     let mut detector = Rustpotter::new(&config).unwrap();
     let wakeword_key = "test_key";
     let dir = env!("CARGO_MANIFEST_DIR");
-    let wakeword_path = dir.to_owned() + "/tests/resources/ok_casa-tiny.rpw";
+    let wakeword_path = dir.to_owned() + "/tests/resources/oye_casa_g.rpw";
     detector
         .add_wakeword_from_file(wakeword_key, &wakeword_path)
         .unwrap();
@@ -285,7 +260,7 @@ fn it_can_remove_all_wakewords() {
     let mut detector = Rustpotter::new(&config).unwrap();
     let wakeword_key = "test_key";
     let dir = env!("CARGO_MANIFEST_DIR");
-    let wakeword_path = dir.to_owned() + "/tests/resources/ok_casa-tiny.rpw";
+    let wakeword_path = dir.to_owned() + "/tests/resources/oye_casa_g.rpw";
     detector
         .add_wakeword_from_file(wakeword_key, &wakeword_path)
         .unwrap();

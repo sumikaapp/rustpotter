@@ -8,8 +8,7 @@ use crate::{
     },
     mfcc::{MfccExtractor, VadDetector},
     wakewords::{WakewordDetector, WakewordFile, WakewordV2},
-    DetectorConfig, FiltersConfig, RustpotterConfig, Sample, ScoreMode, WakewordLoad,
-    WakewordModel, WakewordRef,
+    DetectorConfig, FiltersConfig, RustpotterConfig, Sample, ScoreMode, WakewordLoad, WakewordRef,
 };
 /// Rustpotter is an open source wakeword spotter forged in rust
 /// ```
@@ -144,10 +143,6 @@ impl Rustpotter {
     pub fn add_wakeword_ref(&mut self, key: &str, wakeword: WakewordRef) -> Result<(), String> {
         self.add_wakeword(key, wakeword)
     }
-    /// Add wakeword model to the detector.
-    pub fn add_wakeword_model(&mut self, key: &str, wakeword: WakewordModel) -> Result<(), String> {
-        self.add_wakeword(key, wakeword)
-    }
     /// Add wakeword from file bytes.
     pub fn add_wakeword_from_buffer(&mut self, key: &str, buffer: &[u8]) -> Result<(), String> {
         WakewordV2::load_from_buffer(buffer)
@@ -155,10 +150,6 @@ impl Rustpotter {
             .or_else(|_| {
                 WakewordRef::load_from_buffer(buffer)
                     .and_then(|wakeword| self.add_wakeword_ref(key, wakeword))
-                    .or_else(|_| {
-                        WakewordModel::load_from_buffer(buffer)
-                            .and_then(|wakeword| self.add_wakeword_model(key, wakeword))
-                    })
             })
     }
     /// Add wakeword from file path.
@@ -168,10 +159,6 @@ impl Rustpotter {
             .or_else(|_| {
                 WakewordRef::load_from_file(path)
                     .and_then(|wakeword| self.add_wakeword_ref(key, wakeword))
-                    .or_else(|_| {
-                        WakewordModel::load_from_file(path)
-                            .and_then(|wakeword| self.add_wakeword_model(key, wakeword))
-                    })
             })
     }
     /// Remove wakeword by key.
