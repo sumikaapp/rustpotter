@@ -14,6 +14,10 @@ This is a fork of [GiviMAD/rustpotter](https://github.com/GiviMAD/rustpotter) 3.
 It keeps wakeword references only: the neural network wakeword models, and the candle dependency they needed, were removed.
 Reference files made with 3.x load unchanged, and the scores are the same.
 
+`WakewordRef::new_robust` builds a reference with different features, made for noisy rooms and for fewer false detections: mean and variance normalization, 24 mel filters for 10 coefficients, louder frames counting more, and a noisy copy of every record.
+Cut the silence around the word to about 30 ms before calling it, and choose the threshold anew: the scores are not on the scale of classic references.
+So far it was measured on synthetic Japanese speech only, not with real voices and microphones.
+
 Rustpotter measures the similarity of the [mel frequency cepstral coefficients (mfccs)](https://en.wikipedia.org/wiki/Mel-frequency_cepstrum) of the live stream with the mfccs of the records used to build the wakeword reference, using the [dynamic time warping](https://en.wikipedia.org/wiki/Dynamic_time_warping) algorithm.
 Creating a functional wakeword reference requires 3 to 8 wav records.
 Computation increases based on the number of records used to create the wakeword reference.
