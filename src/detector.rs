@@ -6,7 +6,7 @@ use crate::{
         DETECTOR_INTERNAL_SAMPLE_RATE, MFCCS_EXTRACTOR_FRAME_LENGTH_MS,
         MFCCS_EXTRACTOR_FRAME_SHIFT_MS, MFCCS_EXTRACTOR_PRE_EMPHASIS,
     },
-    mfcc::{MfccExtractor, VadDetector},
+    mfcc::{robust::RobustExtractor, MfccExtractor, VadDetector},
     wakewords::{WakewordDetector, WakewordFile, WakewordV2},
     DetectorConfig, FiltersConfig, RustpotterConfig, Sample, ScoreMode, WakewordLoad, WakewordRef,
 };
@@ -49,6 +49,8 @@ pub struct Rustpotter {
     wav_encoder: AudioEncoder,
     /// Utility to extract a collection of mfcc for each input audio frame.
     mfcc_extractor: MfccExtractor,
+    /// Used instead when the wakewords hold robust features.
+    robust_extractor: Option<RobustExtractor>,
     /// Score reference for it to be expressed in a 0 - 1 range.
     score_ref: f32,
     /// Comparator band size.
@@ -121,6 +123,7 @@ impl Rustpotter {
             wav_encoder: reencoder,
             vad_detector: config.detector.vad_mode.map(VadDetector::new),
             mfcc_extractor,
+            robust_extractor: None,
             band_pass_filter,
             gain_normalizer_filter,
             audio_mfcc_window: Vec::new(),
@@ -279,6 +282,9 @@ impl Rustpotter {
         self.partial_detection = None;
         self.audio_mfcc_window.clear();
         self.mfcc_extractor.reset();
+        if let Some(extractor) = self.robust_extractor.as_mut() {
+            extractor.reset();
+        }
         if let Some(vad) = self.vad_detector.as_mut() {
             vad.reset();
         }
@@ -292,6 +298,17 @@ impl Rustpotter {
         if self.wakewords.is_empty() {
             self.reset();
             self.mfcc_extractor.set_out_size(wakeword.get_mfcc_size());
+            self.robust_extractor =
+                (wakeword.get_features() == crate::FEATURES_ROBUST).then(RobustExtractor::new);
+        } else if self
+            .wakewords
+            .values()
+            .any(|w| w.get_features() != wakeword.get_features())
+        {
+            return Err(
+                "Usage of wakewords with different features is not supported, ignoring wakeword"
+                    .to_string(),
+            );
         } else if !self
             .wakewords
             .values()
@@ -356,8 +373,15 @@ impl Rustpotter {
                 .unwrap()
                 .filter(&mut audio_buffer);
         }
-        self.mfcc_extractor
-            .compute(&audio_buffer)
+        let frames = match self.robust_extractor.as_mut() {
+            Some(extractor) => extractor
+                .compute(&audio_buffer)
+                .into_iter()
+                .map(|(frame, _)| frame)
+                .collect(),
+            None => self.mfcc_extractor.compute(&audio_buffer),
+        };
+        frames
             .into_iter()
             .find_map(|mfccs| self.process_new_mfccs(mfccs))
     }

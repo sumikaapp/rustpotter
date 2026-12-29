@@ -1,3 +1,7 @@
+/// The features of rustpotter 3.x, and of every reference file it made.
+pub const FEATURES_CLASSIC: u8 = 0;
+/// Features that hold up better in noise, see [`crate::WakewordRef::new_robust`].
+pub const FEATURES_ROBUST: u8 = 1;
 pub const DETECTOR_INTERNAL_SAMPLE_RATE: usize = 16000;
 pub const MFCCS_EXTRACTOR_FRAME_LENGTH_MS: usize = 30;
 pub(crate) const COMPARATOR_DEFAULT_BAND_SIZE: u16 = 5;

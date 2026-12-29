@@ -3,6 +3,7 @@ mod comparator;
 mod dtw;
 mod extractor;
 mod normalizer;
+pub(crate) mod robust;
 mod vad;
 mod wav_file_extractor;
 pub(crate) use averager::MfccAverager;

@@ -25,6 +25,8 @@ impl From<WakewordV2> for WakewordRef {
             avg_features: val.avg_features,
             samples_features: val.samples_features,
             rms_level: val.rms_level,
+            features: crate::FEATURES_CLASSIC,
+            frame_weights: HashMap::new(),
         }
     }
 }

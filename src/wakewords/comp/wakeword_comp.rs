@@ -159,6 +159,10 @@ impl WakewordDetector for WakewordComparator {
         self.samples_features.values().next().unwrap()[0].len() as u16
     }
 
+    fn get_features(&self) -> u8 {
+        crate::FEATURES_CLASSIC
+    }
+
     fn update_config(&mut self, score_ref: f32, band_size: u16, score_mode: ScoreMode) {
         self.score_mode = score_mode;
         self.mfcc_comparator = MfccComparator::new(score_ref, band_size);
